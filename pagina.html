@@ -1,0 +1,35 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Minha IPTV</title>
+<style>
+:root{color-scheme:light dark;--bg:#e9edf5;--ink:#131c33;--box:#fff;--on:#2451e6;--line:#c5cde0}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1830;--ink:#edf0f8;--box:#1a2646;--on:#8aa8ff;--line:#33436e}}
+body{margin:0 auto;max-width:28rem;padding:1.25rem;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui}
+header{border-bottom:.5rem solid;border-image:linear-gradient(90deg,#eee 0 14%,#ee0 0 28%,#0dd 0 43%,#0c3 0 57%,#d3d 0 71%,#e22 0 85%,#22d 0) 1;margin-bottom:1.5rem}
+h1{font-size:2.4rem;line-height:1.1;margin:0 0 .75rem}h2{font-size:1.15rem;margin:1.5rem 0 .25rem}
+input,textarea,button{box-sizing:border-box;width:100%;font:inherit;padding:.8rem;margin:.25rem 0;border-radius:.6rem;border:1px solid var(--line);background:var(--box);color:var(--ink)}
+button{font-weight:600;border-color:var(--on)}#go{background:var(--on);color:var(--bg);margin-top:1.25rem}
+fieldset{border:0;border-left:3px solid var(--on);margin:.75rem 0;padding:0 0 0 .75rem}label{display:flex;gap:.6rem;align-items:center}label input{width:auto}
+</style>
+<header><h1>Minha IPTV</h1></header>
+<h2>Listas (até 4)</h2><div id="lists"></div>
+<button id="ax">Adicionar login Xtream</button><button id="am">Adicionar link M3U</button>
+<h2>Outros addons (até 8)</h2><textarea id="addons" rows="3" placeholder="Um link manifest.json por linha"></textarea>
+<h2>Precisão</h2><label><input type="checkbox" id="strict" checked>Só mostrar quando o ano ou o ID conferir</label>
+<input id="tmdb" placeholder="Chave TMDB (recomendada, títulos em português)">
+<button id="go">Gerar link do addon</button><textarea id="out" rows="4" readonly hidden></textarea><p id="msg" role="status"></p>
+<script>
+const $=i=>document.getElementById(i);
+function add(fields){if($('lists').children.length>=4)return;const f=document.createElement('fieldset');
+for(const [k,p] of fields){const i=document.createElement('input');i.name=k;i.placeholder=p;i.autocapitalize='none';if(k==='pass')i.type='password';f.append(i)}
+const x=document.createElement('button');x.textContent='Remover lista';x.onclick=()=>f.remove();f.append(x);$('lists').append(f)}
+const XT=[['host','Servidor (http://exemplo.com:8080)'],['user','Usuário'],['pass','Senha']];
+$('ax').onclick=()=>add(XT);$('am').onclick=()=>add([['url','Link da lista M3U']]);add(XT);
+$('go').onclick=()=>{
+const lists=[...$('lists').children].map(f=>Object.fromEntries([...f.querySelectorAll('input')].map(i=>[i.name,i.value.trim()]))).filter(l=>Object.values(l).every(Boolean));
+const addons=$('addons').value.split('\n').map(s=>s.trim()).filter(Boolean);
+if(!lists.length&&!addons.length){$('msg').textContent='Preencha uma lista ou cole um addon.';return}
+const c={lists,addons,strict:$('strict').checked,tmdb:$('tmdb').value.trim()};
+const b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(c)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+$('out').value=location.origin+'/'+b+'/manifest.json';$('out').hidden=false;$('out').select();navigator.clipboard?.writeText($('out').value);
+$('msg').textContent='Copie o link e adicione no Nuvio. Ele contém suas senhas: não compartilhe.'};
+</script></html>
